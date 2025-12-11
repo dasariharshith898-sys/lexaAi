@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LexaAI — Dark Legal‑Tech Template</title>
+  <meta name="description" content="LexaAI dark-mode frontend template: case filing + AI chatbot + lawyers nearby" />
+  <style>
+    /* ========== Basic Reset ========== */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial; background:linear-gradient(180deg,#08090b 0%, #0f1114 60%); color:#e6eef8; -webkit-font-smoothing:antialiased}
+
+    /* ========== Sticky Navbar ========== */
+    .navbar{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:16px 28px;background:rgba(10,12,14,0.6);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.04);z-index:1000}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#021028,#003b5c);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+    .logo svg{width:26px;height:26px}
+    .site-title{font-weight:700;font-size:18px;color:#bfe6ff}
+    .nav-links{display:flex;gap:18px;align-items:center}
+    .nav-links a{color:#9fbfd8;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px}
+    .nav-links a:hover{background:rgba(255,255,255,0.02);color:#dff6ff}
+    .cta{background:linear-gradient(90deg,#0ea5ff,#6d28d9);padding:8px 14px;border-radius:10px;color:#fff;font-weight:700;text-decoration:none}
+
+    /* ========== Layout ========== */
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center}
+    .hero-left{padding:18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03)}
+    .eyebrow{font-size:13px;color:#7fb1cc;margin-bottom:12px}
+    .hero h1{font-size:34px;line-height:1.04;color:#e6f7ff;margin-bottom:10px}
+    .hero p{color:#bddff6;margin-bottom:18px}
+    .features{display:flex;gap:12px;margin-top:10px}
+    .feature-card{flex:1;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02)}
+
+    /* ========== File a Case Panel ========== */
+    .case-panel{margin-top:20px;padding:16px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);border:1px solid rgba(255,255,255,0.02)}
+    .stepper{display:flex;gap:8px;margin-bottom:12px}
+    .step{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:700}
+    .form-row{display:flex;gap:12px;margin-bottom:12px}
+    .input,textarea,select{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);padding:10px;border-radius:8px;color:#e6eef8;width:100%}
+    textarea{min-height:110px;resize:vertical}
+    .muted{color:#9fb1c8;font-size:13px}
+    .btn-row{display:flex;gap:12px;justify-content:flex-end}
+    .btn{padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,#00b4ff,#7b2cff);color:white}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:#cfe7ff}
+
+    /* ========== Right Column (card) ========== */
+    .right-card{padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.02));border:1px solid rgba(255,255,255,0.03)}
+    .proof-preview{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .proof-preview img{width:100%;height:90px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+    .juris{margin-top:12px}
+
+    /* ========== Floating Chatbot Button ========== */
+    .chat-fab{position:fixed;right:20px;bottom:20px;width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#0ea5ff,#6d28d9);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 40px rgba(13,14,16,0.6);z-index:2000;cursor:pointer}
+    .chat-fab .pulse{position:absolute;width:66px;height:66px;border-radius:50%;animation:pulse 2.6s infinite;opacity:0.18}
+    @keyframes pulse{0%{transform:scale(1);opacity:0.18}50%{transform:scale(1.45);opacity:0.09}100%{transform:scale(1.9);opacity:0}}
+
+    /* ========== Chat Window ========== */
+    .chat-window{position:fixed;right:20px;bottom:98px;width:360px;height:520px;background:linear-gradient(180deg,#071018,#071018);border-radius:14px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 20px 50px rgba(2,6,23,0.6);overflow:hidden;display:flex;flex-direction:column;z-index:2000}
+    .chat-header{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.02)}
+    .chat-messages{flex:1;padding:12px;overflow:auto}
+    .msg{max-width:78%;padding:10px 12px;border-radius:10px;margin-bottom:10px}
+    .msg.bot{background:linear-gradient(180deg,#062c3f,#052436);align-self:flex-start}
+    .msg.user{background:linear-gradient(180deg,#1b2b3a,#13202b);align-self:flex-end}
+    .chat-input{padding:10px;border-top:1px solid rgba(255,255,255,0.02);display:flex;gap:8px}
+    .chat-input input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#dff6ff}
+
+    /* ========== Footer ========== */
+    footer{padding:18px 0;text-align:center;color:#8fb6cc;font-size:13px}
+
+    /* ========== Responsive ========== */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .right-card{order:2}
+    }
+    @media (max-width:480px){
+      .nav-links{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- simple shield icon -->
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L4 5v6c0 5 3.58 9.74 8 11 4.42-1.26 8-6 8-11V5l-8-3z" fill="white" opacity="0.95"/></svg>
+        </div>
+        <div>
+          <div class="site-title">LexaAI</div>
+          <div class="muted" style="font-size:12px">AI legal assistant & case filing</div>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#file">File a Case</a>
+        <a href="#lawyers">Lawyers Near You</a>
+        <a href="#profile">Profile</a>
+        <a class="cta" href="#file">Start Filing</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="hero" id="home">
+        <div class="hero-left">
+          <div class="eyebrow">Trusted • Secure • Jurisdiction aware</div>
+          <h1>File legal cases with AI‑assisted evidence checks and jurisdiction routing — all in one place.</h1>
+          <p>LexaAI helps you collect, validate and prepare a case. Upload proofs, get an AI analysis of fault & applicable laws, and submit to the proper authorities after verification.</p>
+
+          <div class="features">
+            <div class="feature-card">
+              <strong>Evidence QC</strong>
+              <div class="muted" style="margin-top:6px">Auto-checks photo/video authenticity & flags missing info.</div>
+            </div>
+            <div class="feature-card">
+              <strong>AI Legal Advisor</strong>
+              <div class="muted" style="margin-top:6px">Constitution, IPC, CrPC & major acts included. Fault score & defense guidance.</div>
+            </div>
+          </div>
+
+          <div class="case-panel" id="file">
+            <div class="stepper">
+              <div class="step">1. Type</div>
+              <div class="step">2. Details</div>
+              <div class="step">3. Proofs</div>
+              <div class="step">4. Submit</div>
+            </div>
+
+            <form id="caseForm">
+              <div class="form-row">
+                <select class="input" id="caseType">
+                  <option value="assault">Assault / Physical</option>
+                  <option value="harassment">Harassment / Threats</option>
+                  <option value="fraud">Fraud / Cheating</option>
+                  <option value="cyber">Cybercrime</option>
+                  <option value="accident">Motor Vehicle Accident</option>
+                  <option value="property">Property Dispute</option>
+                </select>
+                <input class="input" id="incidentDate" type="date" />
+              </div>
+
+              <div class="form-row">
+                <input class="input" id="location" placeholder="Incident location (address or place)" />
+              </div>
+
+              <div style="margin-bottom:12px">
+                <textarea id="description" placeholder="Describe what happened in detail"></textarea>
+                <div class="muted" style="margin-top:6px">Be factual. Include names, times, and witness info if any.</div>
+              </div>
+
+              <div style="margin-bottom:12px">
+                <label class="muted">Upload proofs (images, videos, docs)</label>
+                <input id="proofs" type="file" multiple accept="image/*,video/*,application/pdf" style="margin-top:8px" />
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn ghost" onclick="resetForm()">Reset</button>
+                <button type="button" class="btn primary" onclick="analyzeAndPreview()">Analyze & Preview</button>
+              </div>
+            </form>
+
+          </div>
+
+        </div>
+
+        <aside class="right-card">
+          <h3>Proof Preview & Quick Analysis</h3>
+          <div class="proof-preview" id="previewGrid">
+            <!-- thumbnails appear here -->
+          </div>
+
+          <div class="juris">
+            <h4 style="margin-top:12px">Detected Jurisdiction</h4>
+            <div class="muted" id="jurisdictionInfo">No location selected yet. Provide an incident location to auto-detect nearest station & court.</div>
+          </div>
+
+          <div style="margin-top:16px">
+            <h4>AI Summary</h4>
+            <div class="muted" id="aiSummary">No analysis yet. Click <strong>Analyze & Preview</strong> to get a quick fault score & suggested laws.</div>
+          </div>
+        </aside>
+      </section>
+
+      <section style="margin-top:28px" id="lawyers">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <h2>Lawyers Near You</h2>
+          <div class="muted">Location-based listing (mock data)</div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+          <!-- mock lawyer cards -->
+          <div style="flex:1 1 320px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)">
+            <strong>Adv. Priya Sharma</strong>
+            <div class="muted">Criminal Law • 8 yrs exp</div>
+            <div style="margin-top:8px"><button class="btn primary" onclick="alert('Contact flow placeholder')">Contact</button></div>
+          </div>
+
+          <div style="flex:1 1 320px;padding:14px;border-radius:12px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)">
+            <strong>Adv. R. K. Menon</strong>
+            <div class="muted">Cybercrime • 12 yrs exp</div>
+            <div style="margin-top:8px"><button class="btn primary" onclick="alert('Contact flow placeholder')">Contact</button></div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        © <span id="year"></span> LexaAI — This is a frontend template. Connect to backend APIs to enable filing & chatbot features.
+      </footer>
+    </main>
+
+    <!-- Floating Chatbot Button -->
+    <div class="chat-fab" id="chatFab" title="Talk to LexaAI">
+      <div class="pulse"></div>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a10 10 0 0 0-7.07 17.07A10 10 0 0 0 12 22a10 10 0 0 0 7.07-2.93A10 10 0 0 0 12 2zm1 11h-2v-6h2v6zm0 4h-2v-2h2v2z" fill="#fff"/></svg>
+    </div>
+
+    <!-- Chat Window (hidden by default) -->
+    <div class="chat-window" id="chatWindow" style="display:none">
+      <div class="chat-header">
+        <div style="width:40px;height:40px;border-radius:8px;background:linear-gradient(90deg,#0ea5ff,#6d28d9);display:flex;align-items:center;justify-content:center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.58 9.74 8 11 4.42-1.26 8-6 8-11V5l-8-3z" fill="#fff"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:800">LexaAI Legal Bot</div>
+          <div class="muted" style="font-size:12px">Ask about laws, fault, and defense strategy</div>
+        </div>
+        <div style="margin-left:auto">
+          <button class="btn ghost" onclick="closeChat()">Close</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Hi — I'm LexaAI. Describe the incident or ask a legal question. (This is a frontend demo.)</div>
+      </div>
+      <div class="chat-input">
+        <input id="chatInput" placeholder="Ask: e.g., 'What sections apply for theft?'" />
+        <button class="btn primary" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Basic interactivity: preview uploads, fake analysis & chat UI
+    document.getElementById('year').innerText = new Date().getFullYear();
+
+    // Chat FAB
+    document.getElementById('chatFab').addEventListener('click', function(){
+      toggleChat();
+    });
+
+    function toggleChat(){
+      const win = document.getElementById('chatWindow');
+      if(win.style.display === 'none' || win.style.display === ''){ win.style.display = 'flex'; document.getElementById('chatInput').focus(); }
+      else { win.style.display = 'none'; }
+    }
+    function closeChat(){ document.getElementById('chatWindow').style.display='none'; }
+
+    // Chat send (frontend demo) — replace with API call to your LLM/back-end
+    function sendChat(){
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if(!text) return;
+      appendMessage('user', text);
+      input.value = '';
+      // Fake bot response (replace with real API call)
+      setTimeout(()=>{
+        appendMessage('bot', 'Sample analysis: probable applicable sections: IPC 420/506 (example). Fault estimate: 40%. For accurate advice connect to a lawyer.');
+      },800);
+    }
+    function appendMessage(who, text){
+      const box = document.createElement('div');
+      box.className = 'msg ' + (who==='bot'?'bot':'user');
+      box.innerText = text;
+      document.getElementById('chatMessages').appendChild(box);
+      document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+    }
+
+    // File previews and fake analysis
+    function analyzeAndPreview(){
+      const files = document.getElementById('proofs').files;
+      const grid = document.getElementById('previewGrid');
+      grid.innerHTML = '';
+      if(files.length===0){ alert('Please attach at least one proof file.'); return; }
+
+      // show thumbnails
+      Array.from(files).slice(0,6).forEach(file=>{
+        const reader = new FileReader();
+        const img = document.createElement('img');
+        reader.onload = function(e){
+          if(file.type.startsWith('image/')) img.src = e.target.result;
+          else img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect width="100%" height="100%" fill="#08131a"/><text x="50%" y="50%" fill="#9fbfd8" font-size="14" text-anchor="middle" dominant-baseline="middle">'+file.name+'</text></svg>');
+        };
+        reader.readAsDataURL(file);
+        grid.appendChild(img);
+      });
+
+      // Fake jurisdiction detection (in real app call geocoding & police API)
+      const loc = document.getElementById('location').value || 'Unknown location';
+      document.getElementById('jurisdictionInfo').innerText = 'Nearest Police Station: ' + (loc==='Unknown location'? 'Please set a location' : 'Central Police Station — 2.6 km from ' + loc);
+
+      // Fake AI summary — in production call your LLM service & evidence QC models
+      const summary = [];
+      summary.push('Evidence quality: Medium (additional timestamps or metadata suggested)');
+      summary.push('Fault estimate: 55% (automated heuristic — not legal advice)');
+      summary.push('Suggested legal references: IPC sections (example) 323, 506');
+      document.getElementById('aiSummary').innerText = summary.join('\n');
+
+      // Show a mock submit confirmation flow
+      if(confirm('Preview ready. Would you like to simulate submitting this case to police (demo)?')){
+        alert('Demo: Case prepared and sent to nearest police station inbox (mock). In production the police will be contacted after verification flow.');
+      }
+    }
+
+    function resetForm(){
+      document.getElementById('caseForm').reset();
+      document.getElementById('previewGrid').innerHTML = '';
+      document.getElementById('jurisdictionInfo').innerText = 'No location selected yet. Provide an incident location to auto-detect nearest station & court.';
+      document.getElementById('aiSummary').innerText = 'No analysis yet. Click Analyze & Preview to get a quick fault score & suggested laws.';
+    }
+
+    // Small accessibility: pressing Enter in chat triggers send
+    document.getElementById('chatInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); sendChat(); } });
+  </script>
+</body>
+</html>
